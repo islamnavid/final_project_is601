@@ -1,264 +1,218 @@
-# 📦 Project Setup
 
----
+# Module 14: Complete BREAD Functionality
 
-# 🧩 1. Install Homebrew (Mac Only)
+**Student:** Md Navidul Islam  
+**Course:** IS601 – Python for Web API Development  
+**Institution:** New Jersey Institute of Technology (NJIT)
 
-> Skip this step if you're on Windows.
+## Project Overview
 
-Homebrew is a package manager for macOS.  
-You’ll use it to easily install Git, Python, Docker, etc.
+This project implements a FastAPI calculator application with complete BREAD (Browse, Read, Edit, Add, Delete) functionality, JWT authentication, PostgreSQL persistence, client-side validation, and automated testing.
 
-**Install Homebrew:**
+## Features
 
-```bash
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-```
+- User registration and login with JWT authentication.
+- Browse, read, edit, add, and delete calculations.
+- Addition, subtraction, multiplication, and division.
+- User-specific calculation history.
+- Client-side and server-side input validation.
+- Division-by-zero prevention.
+- Database rollback for invalid calculation updates.
+- Authorization and ownership verification.
+- Automated unit, integration, and Playwright tests.
+- GitHub Actions CI/CD pipeline.
+- Docker containerization.
 
-**Verify Homebrew:**
+## Technologies Used
 
-```bash
-brew --version
-```
+- Python 3.12
+- FastAPI
+- PostgreSQL
+- SQLAlchemy
+- Pydantic
+- JWT
+- HTML, JavaScript, and Jinja2
+- Pytest
+- Playwright
+- Docker and Docker Compose
+- GitHub Actions
 
-If you see a version number, you're good to go.
+## BREAD API Endpoints
 
----
+| Operation | Method | Endpoint |
+|-----------|--------|----------|
+| Browse | GET | /calculations |
+| Read | GET | /calculations/{id} |
+| Edit | PUT | /calculations/{id} |
+| Add | POST | /calculations |
+| Delete | DELETE | /calculations/{id} |
 
-# 🧩 2. Install and Configure Git
+All calculation endpoints require authentication. Users can only access and modify their own calculations.
 
-## Install Git
+## Prerequisites
 
-- **MacOS (using Homebrew)**
+- Git
+- Python 3.12
+- Docker Desktop
+- Docker Compose
 
-```bash
-brew install git
-```
+Python 3.12 is recommended for compatibility with the project's aioredis dependency.
 
-- **Windows**
+## Installation
 
-Download and install [Git for Windows](https://git-scm.com/download/win).  
-Accept the default options during installation.
-
-**Verify Git:**
-
-```bash
-git --version
-```
-
----
-
-## Configure Git Globals
-
-Set your name and email so Git tracks your commits properly:
-
-```bash
-git config --global user.name "Your Name"
-git config --global user.email "your_email@example.com"
-```
-
-Confirm the settings:
-
-```bash
-git config --list
-```
-
----
-
-## Generate SSH Keys and Connect to GitHub
-
-> Only do this once per machine.
-
-1. Generate a new SSH key:
+Clone the repository:
 
 ```bash
-ssh-keygen -t ed25519 -C "your_email@example.com"
+git clone https://github.com/islamnavid/module14_is601.git
+cd module14_is601
 ```
 
-(Press Enter at all prompts.)
-
-2. Start the SSH agent:
+Create and activate a virtual environment:
 
 ```bash
-eval "$(ssh-agent -s)"
+python3.12 -m venv venv
+source venv/bin/activate
 ```
 
-3. Add the SSH private key to the agent:
+Install dependencies:
 
 ```bash
-ssh-add ~/.ssh/id_ed25519
+python -m pip install -r requirements.txt
 ```
 
-4. Copy your SSH public key:
-
-- **Mac/Linux:**
+Install the Playwright Chromium browser:
 
 ```bash
-cat ~/.ssh/id_ed25519.pub | pbcopy
+python -m playwright install chromium
 ```
 
-- **Windows (Git Bash):**
+## Running the Application
+
+Start Docker Desktop and execute:
 
 ```bash
-cat ~/.ssh/id_ed25519.pub | clip
+docker compose up --build -d
 ```
 
-5. Add the key to your GitHub account:
-   - Go to [GitHub SSH Settings](https://github.com/settings/keys)
-   - Click **New SSH Key**, paste the key, save.
-
-6. Test the connection:
+Verify the containers:
 
 ```bash
-ssh -T git@github.com
+docker compose ps
 ```
 
-You should see a success message.
+Access the application:
 
----
+- Homepage: http://localhost:8000
+- Registration: http://localhost:8000/register
+- Login: http://localhost:8000/login
+- Dashboard: http://localhost:8000/dashboard
+- Swagger API documentation: http://localhost:8000/docs
+- Health endpoint: http://localhost:8000/health
+- pgAdmin: http://localhost:5050
 
-# 🧩 3. Clone the Repository
-
-Now you can safely clone the course project:
+To stop the application:
 
 ```bash
-git clone <repository-url>
-cd <repository-directory>
+docker compose down
 ```
 
----
+## Running Automated Tests
 
-# 🛠️ 4. Install Python 3.10+
+Ensure the PostgreSQL container is running.
 
-## Install Python
-
-- **MacOS (Homebrew)**
+Configure the dedicated test database:
 
 ```bash
-brew install python
+export DATABASE_URL="postgresql://postgres:postgres@localhost:5432/fastapi_test_db"
 ```
 
-- **Windows**
-
-Download and install [Python for Windows](https://www.python.org/downloads/).  
-✅ Make sure you **check the box** `Add Python to PATH` during setup.
-
-**Verify Python:**
+Run all tests:
 
 ```bash
-python3 --version
-```
-or
-```bash
-python --version
+python -m pytest tests/ -v --no-cov
 ```
 
----
-
-## Create and Activate a Virtual Environment
-
-(Optional but recommended)
+Run unit tests:
 
 ```bash
-python3 -m venv venv
-source venv/bin/activate   # Mac/Linux
-venv\Scripts\activate.bat  # Windows
+python -m pytest tests/unit/ -v
 ```
 
-### Install Required Packages
+Run integration tests:
 
 ```bash
-pip install -r requirements.txt
+python -m pytest tests/integration/ -v
 ```
 
----
-
-# 🐳 5. (Optional) Docker Setup
-
-> Skip if Docker isn't used in this module.
-
-## Install Docker
-
-- [Install Docker Desktop for Mac](https://www.docker.com/products/docker-desktop/)
-- [Install Docker Desktop for Windows](https://www.docker.com/products/docker-desktop/)
-
-## Build Docker Image
+Run end-to-end tests:
 
 ```bash
-docker build -t <image-name> .
+python -m pytest tests/e2e/ -v
 ```
 
-## Run Docker Container
+Run the Module 14 Playwright tests:
 
 ```bash
-docker run -it --rm <image-name>
+python -m pytest tests/e2e/test_bread_playwright.py -v --no-cov
 ```
 
----
+Always use the dedicated test database because the test fixtures create and drop database tables.
 
-# 🚀 6. Running the Project
+## Local Test Results
 
-- **Without Docker**:
+| Metric | Result |
+|--------|--------|
+| Total tests collected | 121 |
+| Passed | 120 |
+| Failed | 0 |
+| Skipped | 1 |
+| New Module 14 tests passed | 21 |
+
+The skipped test is an existing optional bulk operations test.
+
+## Playwright Test Coverage
+
+The Module 14 test suite verifies:
+
+- Complete BREAD workflow.
+- All four arithmetic operations.
+- Invalid numeric inputs.
+- Division-by-zero prevention.
+- Invalid calculation updates.
+- Database rollback.
+- Invalid API requests.
+- Missing and invalid calculation IDs.
+- Unauthorized access.
+- Calculation ownership and user isolation.
+
+## CI/CD Pipeline
+
+The GitHub Actions workflow is configured to perform:
+
+1. Automated testing.
+2. Docker image build and security scanning.
+3. Docker Hub deployment.
+
+The workflow supports automatic execution on pushes and pull requests to the main branch, as well as manual execution.
+
+## Docker Hub
+
+Docker Hub repository:
+
+https://hub.docker.com/r/navidislam/module14_is601
+
+After successful image deployment, the image can be downloaded using:
 
 ```bash
-python main.py
+docker pull navidislam/module14_is601:latest
 ```
 
-(or update this if the main script is different.)
+## Project Links
 
-- **With Docker**:
+- GitHub: https://github.com/islamnavid/module14_is601
+- GitHub Actions: https://github.com/islamnavid/module14_is601/actions
+- Docker Hub: https://hub.docker.com/r/navidislam/module14_is601
 
-```bash
-docker run -it --rm <image-name>
-```
+## Acknowledgments
 
----
-
-# 📝 7. Submission Instructions
-
-After finishing your work:
-
-```bash
-git add .
-git commit -m "Complete Module X"
-git push origin main
-```
-
-Then submit the GitHub repository link as instructed.
-
----
-
-# 🔥 Useful Commands Cheat Sheet
-
-| Action                         | Command                                          |
-| ------------------------------- | ------------------------------------------------ |
-| Install Homebrew (Mac)          | `/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"` |
-| Install Git                     | `brew install git` or Git for Windows installer |
-| Configure Git Global Username  | `git config --global user.name "Your Name"`      |
-| Configure Git Global Email     | `git config --global user.email "you@example.com"` |
-| Clone Repository                | `git clone <repo-url>`                          |
-| Create Virtual Environment     | `python3 -m venv venv`                           |
-| Activate Virtual Environment   | `source venv/bin/activate` / `venv\Scripts\activate.bat` |
-| Install Python Packages        | `pip install -r requirements.txt`               |
-| Build Docker Image              | `docker build -t <image-name> .`                |
-| Run Docker Container            | `docker run -it --rm <image-name>`               |
-| Push Code to GitHub             | `git add . && git commit -m "message" && git push` |
-
----
-
-# 📋 Notes
-
-- Install **Homebrew** first on Mac.
-- Install and configure **Git** and **SSH** before cloning.
-- Use **Python 3.10+** and **virtual environments** for Python projects.
-- **Docker** is optional depending on the project.
-
----
-
-# 📎 Quick Links
-
-- [Homebrew](https://brew.sh/)
-- [Git Downloads](https://git-scm.com/downloads)
-- [Python Downloads](https://www.python.org/downloads/)
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/)
-- [GitHub SSH Setup Guide](https://docs.github.com/en/authentication/connecting-to-github-with-ssh)
+This project builds upon the starter repository provided for the IS601 course at NJIT and extends it with improved validation, error handling, and automated BREAD testing.

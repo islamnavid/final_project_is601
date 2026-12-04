@@ -85,8 +85,9 @@ def read_index(request: Request):
     Landing page with links to register and login.
     """
     return templates.TemplateResponse(
-        "index.html",
-        {"request": request}
+        request=request,
+        name="index.html",
+        context={"request": request}
     )
 
 
@@ -96,8 +97,9 @@ def login_page(request: Request):
     Displays the login form.
     """
     return templates.TemplateResponse(
-        "login.html",
-        {"request": request}
+        request=request,
+        name="login.html",
+        context={"request": request}
     )
 
 
@@ -107,8 +109,9 @@ def register_page(request: Request):
     Displays the registration form.
     """
     return templates.TemplateResponse(
-        "register.html",
-        {"request": request}
+        request=request,
+        name="register.html",
+        context={"request": request}
     )
 
 
@@ -121,8 +124,9 @@ def dashboard_page(request: Request):
     edit, or delete them.
     """
     return templates.TemplateResponse(
-        "dashboard.html",
-        {"request": request}
+        request=request,
+        name="dashboard.html",
+        context={"request": request}
     )
 
 
@@ -136,8 +140,9 @@ def view_calculation_page(request: Request, calc_id: str):
     Page for viewing a single calculation (Read).
     """
     return templates.TemplateResponse(
-        "view_calculation.html",
-        {
+        request=request,
+        name="view_calculation.html",
+        context={
             "request": request,
             "calc_id": calc_id
         }
@@ -154,8 +159,9 @@ def edit_calculation_page(request: Request, calc_id: str):
     Page for editing a single calculation (Edit).
     """
     return templates.TemplateResponse(
-        "edit_calculation.html",
-        {
+        request=request,
+        name="edit_calculation.html",
+        context={
             "request": request,
             "calc_id": calc_id
         }
