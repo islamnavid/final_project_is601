@@ -54,7 +54,7 @@ jobs:
 
       - name: Run integration tests
         run: |
-          python -m pytest tests/integration/ -v --cov=app
+          python -m pytest tests/integration/ -v --cov=app --run-slow
 
       - name: Run end-to-end tests
         run: |
@@ -108,8 +108,8 @@ jobs:
           context: .
           push: true
           tags: |
-            navidislam/module14_is601:latest
-            navidislam/module14_is601:${{ github.sha }}
+            navidislam/final_project_is601:latest
+            navidislam/final_project_is601:${{ github.sha }}
           platforms: linux/amd64,linux/arm64
           cache-from: type=gha
           cache-to: type=gha,mode=max

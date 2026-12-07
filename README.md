@@ -1,218 +1,214 @@
+# IS601 Final Project - Advanced Calculator
 
-# Module 14: Complete BREAD Functionality
-
-**Student:** Md Navidul Islam  
-**Course:** IS601 – Python for Web API Development  
-**Institution:** New Jersey Institute of Technology (NJIT)
+**Student:** Md Navidul Islam
+**Course:** IS601 - Python for Web API Development
+**Institution:** New Jersey Institute of Technology
+**Semester:** Fall 2026
 
 ## Project Overview
 
-This project implements a FastAPI calculator application with complete BREAD (Browse, Read, Edit, Add, Delete) functionality, JWT authentication, PostgreSQL persistence, client-side validation, and automated testing.
+This project extends the Module 14 calculator application
+with exponentiation and modulus operations while preserving
+complete BREAD functionality (Browse, Read, Edit, Add, Delete).
+
+The application uses FastAPI, PostgreSQL, SQLAlchemy,
+Pydantic, JWT authentication, and a browser-based interface.
 
 ## Features
 
-- User registration and login with JWT authentication.
-- Browse, read, edit, add, and delete calculations.
-- Addition, subtraction, multiplication, and division.
-- User-specific calculation history.
-- Client-side and server-side input validation.
-- Division-by-zero prevention.
-- Database rollback for invalid calculation updates.
-- Authorization and ownership verification.
-- Automated unit, integration, and Playwright tests.
-- GitHub Actions CI/CD pipeline.
-- Docker containerization.
+- User registration and login
+- JWT-based authentication
+- Secure password hashing
+- User-specific calculation history
+- Complete BREAD functionality
+- Real-time calculation previews
+- Frontend and backend input validation
+- Automated unit, integration, and end-to-end testing
+- Docker containerization
+- GitHub Actions CI/CD
 
-## Technologies Used
+## Supported Calculations
+
+| Operation | Example | Result |
+|---|---|---|
+| Addition | 10 + 5 | 15 |
+| Subtraction | 20 - 5 | 15 |
+| Multiplication | 5 * 4 | 20 |
+| Division | 20 / 4 | 5 |
+| Exponentiation | 2 ^ 3 | 8 |
+| Modulus | 10 % 3 | 1 |
+
+## New Features
+
+### Exponentiation
+
+Raises a base to a specified power. Supports positive,
+negative, and fractional exponents where mathematically valid.
+
+### Modulus
+
+Calculates the remainder after division and supports
+positive, negative, and decimal operands.
+
+Both new operations require exactly two numbers.
+Invalid operations, modulus by zero, and unsupported
+numeric results are rejected.
+
+The dashboard, calculation details page, and edit page
+support both new operations.
+
+## Technology Stack
 
 - Python 3.12
 - FastAPI
-- PostgreSQL
+- PostgreSQL 17
 - SQLAlchemy
 - Pydantic
-- JWT
-- HTML, JavaScript, and Jinja2
-- Pytest
-- Playwright
+- JWT and bcrypt
+- HTML, CSS, JavaScript, and Jinja2
+- Pytest and Playwright
 - Docker and Docker Compose
 - GitHub Actions
 
-## BREAD API Endpoints
-
-| Operation | Method | Endpoint |
-|-----------|--------|----------|
-| Browse | GET | /calculations |
-| Read | GET | /calculations/{id} |
-| Edit | PUT | /calculations/{id} |
-| Add | POST | /calculations |
-| Delete | DELETE | /calculations/{id} |
-
-All calculation endpoints require authentication. Users can only access and modify their own calculations.
-
-## Prerequisites
-
-- Git
-- Python 3.12
-- Docker Desktop
-- Docker Compose
-
-Python 3.12 is recommended for compatibility with the project's aioredis dependency.
-
-## Installation
+## Installation and Setup
 
 Clone the repository:
 
 ```bash
-git clone https://github.com/islamnavid/module14_is601.git
-cd module14_is601
+git clone https://github.com/islamnavid/final_project_is601.git
+cd final_project_is601
 ```
 
-Create and activate a virtual environment:
-
-```bash
-python3.12 -m venv venv
-source venv/bin/activate
-```
-
-Install dependencies:
-
-```bash
-python -m pip install -r requirements.txt
-```
-
-Install the Playwright Chromium browser:
-
-```bash
-python -m playwright install chromium
-```
-
-## Running the Application
-
-Start Docker Desktop and execute:
+Build and start the application:
 
 ```bash
 docker compose up --build -d
 ```
 
-Verify the containers:
-
-```bash
-docker compose ps
-```
-
 Access the application:
 
-- Homepage: http://localhost:8000
-- Registration: http://localhost:8000/register
-- Login: http://localhost:8000/login
-- Dashboard: http://localhost:8000/dashboard
-- Swagger API documentation: http://localhost:8000/docs
+- Application: http://localhost:8000
+- API documentation: http://localhost:8000/docs
 - Health endpoint: http://localhost:8000/health
 - pgAdmin: http://localhost:5050
 
-To stop the application:
+Register an account, log in, and start creating calculations.
+
+Stop the application:
 
 ```bash
 docker compose down
 ```
 
-## Running Automated Tests
+## API Endpoints
 
-Ensure the PostgreSQL container is running.
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | /auth/register | Register a user |
+| POST | /auth/login | Authenticate a user |
+| GET | /calculations | Browse calculations |
+| GET | /calculations/{id} | Read a calculation |
+| POST | /calculations | Add a calculation |
+| PUT | /calculations/{id} | Edit a calculation |
+| DELETE | /calculations/{id} | Delete a calculation |
+| GET | /health | Application health check |
+
+Calculation endpoints require authentication.
+
+## Running Tests
+
+Create a Python virtual environment:
+
+```bash
+python3.12 -m venv venv
+source venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+python -m playwright install chromium
+```
+
+Stop the web service to avoid port conflicts and start PostgreSQL:
+
+```bash
+docker compose stop web
+docker compose up -d db
+```
 
 Configure the dedicated test database:
 
 ```bash
 export DATABASE_URL="postgresql://postgres:postgres@localhost:5432/fastapi_test_db"
+export TEST_DATABASE_URL="$DATABASE_URL"
 ```
 
-Run all tests:
+Run individual test suites:
 
 ```bash
-python -m pytest tests/ -v --no-cov
+python -m pytest tests/unit -v
+python -m pytest tests/integration -v --run-slow
+python -m pytest tests/e2e -v
 ```
 
-Run unit tests:
+Run the complete test suite:
 
 ```bash
-python -m pytest tests/unit/ -v
+python -m pytest -q --run-slow
 ```
 
-Run integration tests:
+Always use the dedicated test database because the test
+fixtures recreate database tables.
 
-```bash
-python -m pytest tests/integration/ -v
-```
+## Local Testing Results
 
-Run end-to-end tests:
+| Test Category | Passed |
+|---|---:|
+| Unit tests | 40 |
+| Integration tests | 81 |
+| End-to-end tests | 41 |
+| Total | 162 |
 
-```bash
-python -m pytest tests/e2e/ -v
-```
+All 162 tests passed during local verification.
 
-Run the Module 14 Playwright tests:
+The final project introduces 41 additional automated tests
+covering successful operations, invalid inputs, mathematical
+edge cases, and browser-based interactions.
 
-```bash
-python -m pytest tests/e2e/test_bread_playwright.py -v --no-cov
-```
+## Security
 
-Always use the dedicated test database because the test fixtures create and drop database tables.
+- JWT-based authentication
+- bcrypt password hashing
+- User-specific authorization
+- Input validation
+- Protected calculation endpoints
+- GitHub Actions secrets for Docker Hub credentials
 
-## Local Test Results
+Docker Compose credentials are intended for local development.
+Production deployments must use strong, private credentials
+and a secure JWT signing key.
 
-| Metric | Result |
-|--------|--------|
-| Total tests collected | 121 |
-| Passed | 120 |
-| Failed | 0 |
-| Skipped | 1 |
-| New Module 14 tests passed | 21 |
+## Database Design
 
-The skipped test is an existing optional bulk operations test.
+The existing calculation model uses SQLAlchemy polymorphic
+inheritance. Exponentiation and modulus extend this design
+without requiring changes to the existing database columns.
 
-## Playwright Test Coverage
+No additional database migration is required for these features.
 
-The Module 14 test suite verifies:
+## CI/CD
 
-- Complete BREAD workflow.
-- All four arithmetic operations.
-- Invalid numeric inputs.
-- Division-by-zero prevention.
-- Invalid calculation updates.
-- Database rollback.
-- Invalid API requests.
-- Missing and invalid calculation IDs.
-- Unauthorized access.
-- Calculation ownership and user isolation.
-
-## CI/CD Pipeline
-
-The GitHub Actions workflow is configured to perform:
-
-1. Automated testing.
-2. Docker image build and security scanning.
-3. Docker Hub deployment.
-
-The workflow supports automatic execution on pushes and pull requests to the main branch, as well as manual execution.
+GitHub Actions is configured to run automated tests,
+perform security scanning, build Docker images, and publish
+the application to Docker Hub.
 
 ## Docker Hub
 
-Docker Hub repository:
+https://hub.docker.com/r/navidislam/final_project_is601
 
-https://hub.docker.com/r/navidislam/module14_is601
+## GitHub Repository
 
-After successful image deployment, the image can be downloaded using:
+https://github.com/islamnavid/final_project_is601
 
-```bash
-docker pull navidislam/module14_is601:latest
-```
+## Reflection
 
-## Project Links
-
-- GitHub: https://github.com/islamnavid/module14_is601
-- GitHub Actions: https://github.com/islamnavid/module14_is601/actions
-- Docker Hub: https://hub.docker.com/r/navidislam/module14_is601
-
-## Acknowledgments
-
-This project builds upon the starter repository provided for the IS601 course at NJIT and extends it with improved validation, error handling, and automated BREAD testing.
+See [REFLECTION.md](REFLECTION.md) for the project reflection,
+implementation decisions, challenges, and lessons learned.

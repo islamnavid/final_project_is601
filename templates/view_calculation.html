@@ -199,6 +199,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     
     let operator;
     switch (type) {
+      case 'exponentiation':
+        operator = '^';
+        break;
+      case 'modulus':
+        operator = '%';
+        break;
+
       case 'addition':
         operator = '+';
         break;

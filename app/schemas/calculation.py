@@ -36,6 +36,8 @@ class CalculationType(str, Enum):
     SUBTRACTION = "subtraction"
     MULTIPLICATION = "multiplication"
     DIVISION = "division"
+    EXPONENTIATION = "exponentiation"
+    MODULUS = "modulus"
 
 class CalculationBase(BaseModel):
     """
@@ -126,6 +128,24 @@ class CalculationBase(BaseModel):
         """
         if len(self.inputs) < 2:
             raise ValueError("At least two numbers are required for calculation")
+        if self.type in (
+            CalculationType.EXPONENTIATION,
+            CalculationType.MODULUS,
+        ):
+            from app.operations import exponentiate, modulus
+            import math
+
+            if len(self.inputs) != 2:
+                raise ValueError("Exactly two numbers are required.")
+
+            if not all(math.isfinite(x) for x in self.inputs):
+                raise ValueError("Inputs must be finite numbers.")
+
+            if self.type == CalculationType.EXPONENTIATION:
+                exponentiate(*self.inputs)
+            else:
+                modulus(*self.inputs)
+
         if self.type == CalculationType.DIVISION:
             # Prevent division by zero (skip the first value as numerator)
             if any(x == 0 for x in self.inputs[1:]):

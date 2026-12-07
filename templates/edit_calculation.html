@@ -252,7 +252,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     'addition',
     'subtraction',
     'multiplication',
-    'division'
+    'division',
+    'exponentiation',
+    'modulus'
   ];
 
   let errorTimer;
@@ -346,7 +348,27 @@ document.addEventListener('DOMContentLoaded', async () => {
   function calculatePreview(type, inputs) {
     let result;
 
+    if (['exponentiation', 'modulus'].includes(type)
+        && inputs.length !== 2) {
+      return 'Exactly two numbers are required';
+    }
+
     switch (type) {
+      case 'exponentiation':
+        result = Math.pow(inputs[0], inputs[1]);
+        break;
+
+      case 'modulus':
+        if (inputs[1] === 0) {
+          return 'Cannot calculate modulus by zero';
+        }
+        result = inputs[0] % inputs[1];
+        if (result !== 0 &&
+            Math.sign(result) !== Math.sign(inputs[1])) {
+          result += inputs[1];
+        }
+        break;
+
       case 'addition':
         result = inputs.reduce((a, b) => a + b, 0);
         break;
@@ -449,7 +471,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       addition: '+',
       subtraction: '-',
       multiplication: '×',
-      division: '÷'
+      division: '÷',
+      exponentiation: '^',
+      modulus: '%'
     };
 
     const operator = operators[type];

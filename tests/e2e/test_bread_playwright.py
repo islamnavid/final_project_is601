@@ -532,3 +532,70 @@ def test_calculation_ownership(
 
     assert response.status == 200
     assert response.json()["result"] == 30
+
+
+@pytest.mark.parametrize("operation,inputs,expected", [
+    ("exponentiation", "2, 3", 8),
+    ("exponentiation", "2, -2", 0.25),
+    ("modulus", "10, 3", 1),
+    ("modulus", "-10, 3", 2),
+])
+def test_advanced_operations_ui(
+    authenticated_page, base_url, operation, inputs, expected
+):
+    page, token = authenticated_page
+
+    page.locator("#calcType").select_option(operation)
+    page.locator("#calcInputs").fill(inputs)
+
+    with page.expect_response(
+        lambda response:
+        response.url.endswith("/calculations")
+        and response.request.method == "POST"
+    ) as response_info:
+        page.locator(
+            "#calculationForm button[type='submit']"
+        ).click()
+
+    response = response_info.value
+    assert response.status == 201, response.text()
+
+    calculation = response.json()
+    assert calculation["result"] == pytest.approx(expected)
+
+    saved = page.request.get(
+        f"{base_url}/calculations/{calculation['id']}",
+        headers=auth_headers(token)
+    )
+
+    assert saved.status == 200
+    assert saved.json()["result"] == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("operation,inputs", [
+    ("modulus", "10, 0"),
+    ("modulus", "10, 3, 2"),
+    ("exponentiation", "-2, 0.5"),
+    ("exponentiation", "10, 1000"),
+])
+def test_invalid_advanced_operations_ui(
+    authenticated_page, base_url, operation, inputs
+):
+    page, token = authenticated_page
+
+    page.locator("#calcType").select_option(operation)
+    page.locator("#calcInputs").fill(inputs)
+
+    page.locator(
+        "#calculationForm button[type='submit']"
+    ).click()
+
+    expect(page.locator("#errorAlert")).to_be_visible()
+
+    response = page.request.get(
+        f"{base_url}/calculations",
+        headers=auth_headers(token)
+    )
+
+    assert response.status == 200
+    assert response.json() == []

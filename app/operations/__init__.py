@@ -118,3 +118,31 @@ def divide(a: Number, b: Number) -> float:
     # Perform division of a by b and return the result as a float
     result = a / b
     return result
+
+
+def exponentiate(a: Number, b: Number) -> float:
+    """Raise a number to a power."""
+    import math
+
+    try:
+        result = math.pow(a, b)
+    except (ValueError, OverflowError) as exc:
+        raise ValueError("Invalid exponentiation or numeric overflow.") from exc
+
+    if not math.isfinite(result):
+        raise ValueError("Result is outside the supported numeric range.")
+
+    return result
+
+
+def modulus(a: Number, b: Number) -> Number:
+    """Return the remainder after division."""
+    import math
+
+    if not math.isfinite(a) or not math.isfinite(b):
+        raise ValueError("Inputs must be finite numbers.")
+
+    if b == 0:
+        raise ValueError("Cannot calculate modulus by zero.")
+
+    return a % b

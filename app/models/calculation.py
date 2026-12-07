@@ -177,7 +177,9 @@ class AbstractCalculation:
             'addition': Addition,
             'subtraction': Subtraction,
             'multiplication': Multiplication,
-            'division': Division,
+            "division": Division,
+            "exponentiation": Exponentiation,
+            "modulus": Modulus,
         }
         calculation_class = calculation_classes.get(calculation_type.lower())
         if not calculation_class:
@@ -354,3 +356,35 @@ class Division(Calculation):
                 raise ValueError("Cannot divide by zero.")
             result /= value
         return result
+
+
+class Exponentiation(Calculation):
+    """Calculate a base raised to a power."""
+
+    __mapper_args__ = {
+        "polymorphic_identity": "exponentiation"
+    }
+
+    def get_result(self):
+        from app.operations import exponentiate
+
+        if len(self.inputs) != 2:
+            raise ValueError("Exponentiation requires exactly two numbers.")
+
+        return exponentiate(*self.inputs)
+
+
+class Modulus(Calculation):
+    """Calculate the remainder after division."""
+
+    __mapper_args__ = {
+        "polymorphic_identity": "modulus"
+    }
+
+    def get_result(self):
+        from app.operations import modulus
+
+        if len(self.inputs) != 2:
+            raise ValueError("Modulus requires exactly two numbers.")
+
+        return modulus(*self.inputs)

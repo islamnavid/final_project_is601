@@ -58,6 +58,8 @@
           <option value="subtraction">Subtraction</option>
           <option value="multiplication">Multiplication</option>
           <option value="division">Division</option>
+          <option value="exponentiation">Exponentiation</option>
+          <option value="modulus">Modulus</option>
         </select>
       </div>
 
@@ -483,7 +485,9 @@ document.addEventListener('DOMContentLoaded', function() {
       'addition',
       'subtraction',
       'multiplication',
-      'division'
+      'division',
+      'exponentiation',
+      'modulus'
     ];
 
     if (!validOperations.includes(type)) {
@@ -510,6 +514,24 @@ document.addEventListener('DOMContentLoaded', function() {
     ) {
       rejectInput('Cannot divide by zero');
       return;
+    }
+
+    if (['exponentiation', 'modulus'].includes(type)) {
+      if (inputs.length !== 2) {
+        rejectInput('Exactly two numbers are required');
+        return;
+      }
+
+      if (type === 'modulus' && inputs[1] === 0) {
+        rejectInput('Cannot calculate modulus by zero');
+        return;
+      }
+
+      if (type === 'exponentiation' &&
+          !Number.isFinite(Math.pow(inputs[0], inputs[1]))) {
+        rejectInput('Invalid exponentiation or numeric overflow');
+        return;
+      }
     }
 
     const newCalc = {
